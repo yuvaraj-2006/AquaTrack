@@ -30,4 +30,10 @@ public class ApartmentController {
     public ResponseEntity<List<Apartment>> findAll() {
         return ResponseEntity.ok(apartmentService.findAll());
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        apartmentService.deleteById(id);
+        return ResponseEntity.ok().build();
+    }
 }

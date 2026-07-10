@@ -32,10 +32,18 @@ public class HouseholdService {
         household.setFlatNumber(request.getFlatNumber());
         household.setFlatSize(request.getFlatSize());
         household.setOccupancy(request.getOccupancy());
+        household.setResidentEmail(request.getResidentEmail());
         return householdRepository.save(household);
     }
 
     public List<Household> findByApartment(Long apartmentId) {
         return householdRepository.findByApartmentId(apartmentId);
+    }
+
+    public void deleteById(Long id) {
+        if (!householdRepository.existsById(id)) {
+            throw new IllegalArgumentException("Household not found: " + id);
+        }
+        householdRepository.deleteById(id);
     }
 }

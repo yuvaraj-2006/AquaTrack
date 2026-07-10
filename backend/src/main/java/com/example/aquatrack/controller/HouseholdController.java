@@ -30,4 +30,10 @@ public class HouseholdController {
     public ResponseEntity<List<Household>> findByApartment(@PathVariable Long apartmentId) {
         return ResponseEntity.ok(householdService.findByApartment(apartmentId));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        householdService.deleteById(id);
+        return ResponseEntity.ok().build();
+    }
 }

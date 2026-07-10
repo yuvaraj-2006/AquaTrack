@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Home } from "lucide-react";
 import BackToDashboard from "../components/BackToDashboard.jsx";
 import { listApartments } from "../api/apartmentApi.js";
-import { createHousehold, listHouseholdsByApartment } from "../api/householdApi.js";
+import { createHousehold, listHouseholdsByApartment, deleteHousehold } from "../api/householdApi.js";
 
 export default function AdminHouseholdsPage({ auth, setPage }) {
   const [apartments, setApartments] = useState([]);
@@ -16,6 +16,7 @@ export default function AdminHouseholdsPage({ auth, setPage }) {
   const [flatNumber, setFlatNumber] = useState("");
   const [flatSize, setFlatSize] = useState("");
   const [occupancy, setOccupancy] = useState("");
+  const [residentEmail, setResidentEmail] = useState("");
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -62,15 +63,27 @@ export default function AdminHouseholdsPage({ auth, setPage }) {
         flatNumber,
         flatSize: Number(flatSize),
         occupancy: Number(occupancy),
+        residentEmail,
       });
       setFlatNumber("");
       setFlatSize("");
       setOccupancy("");
+      setResidentEmail("");
       await loadHouseholds(selectedApartmentId);
     } catch (err) {
       setFormError(err.message || "Could not create household.");
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleDelete(id) {
+    if (!window.confirm("Are you sure you want to delete this household?")) return;
+    try {
+      await deleteHousehold(auth.token, id);
+      await loadHouseholds(selectedApartmentId);
+    } catch (err) {
+      alert(err.message || "Could not delete household.");
     }
   }
 
@@ -105,7 +118,7 @@ export default function AdminHouseholdsPage({ auth, setPage }) {
             <h2 style={{ fontSize: "15px", fontWeight: 600, marginBottom: "16px" }}>Add a household</h2>
             <form
               onSubmit={handleSubmit}
-              style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr auto", gap: "12px", alignItems: "end" }}
+              style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr 1fr auto", gap: "12px", alignItems: "end" }}
             >
               <div>
                 <label style={{ fontSize: "13px", fontWeight: 500 }}>Apartment</label>
@@ -158,6 +171,17 @@ export default function AdminHouseholdsPage({ auth, setPage }) {
                   required
                 />
               </div>
+              <div>
+                <label style={{ fontSize: "13px", fontWeight: 500 }}>Resident Email</label>
+                <input
+                  type="email"
+                  className="at-input at-focus"
+                  style={{ marginTop: "5px" }}
+                  value={residentEmail}
+                  onChange={(e) => setResidentEmail(e.target.value)}
+                  placeholder="resident@example.com"
+                />
+              </div>
               <button type="submit" disabled={submitting} className="at-btn-brass at-focus">
                 {submitting ? "Adding…" : "Add"}
               </button>
@@ -176,12 +200,14 @@ export default function AdminHouseholdsPage({ auth, setPage }) {
                     <th>Flat number</th>
                     <th>Flat size</th>
                     <th>Occupancy</th>
+                    <th>Resident Email</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {households.length === 0 && (
                     <tr>
-                      <td colSpan={4} style={{ color: "rgba(20,43,46,0.5)" }}>
+                      <td colSpan={6} style={{ color: "rgba(20,43,46,0.5)" }}>
                         No households yet for this apartment — add one above.
                       </td>
                     </tr>
@@ -192,6 +218,12 @@ export default function AdminHouseholdsPage({ auth, setPage }) {
                       <td>{h.flatNumber}</td>
                       <td>{h.flatSize}</td>
                       <td>{h.occupancy}</td>
+                      <td>{h.residentEmail || "-"}</td>
+                      <td>
+                        <button onClick={() => handleDelete(h.id)} className="at-link-btn at-focus" style={{ color: "var(--at-error)" }}>
+                          Delete
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

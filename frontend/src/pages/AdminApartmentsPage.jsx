@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Building2 } from "lucide-react";
 import BackToDashboard from "../components/BackToDashboard.jsx";
-import { createApartment, listApartments } from "../api/apartmentApi.js";
+import { createApartment, listApartments, deleteApartment } from "../api/apartmentApi.js";
 
 export default function AdminApartmentsPage({ auth, setPage }) {
   const [apartments, setApartments] = useState([]);
@@ -10,6 +10,8 @@ export default function AdminApartmentsPage({ auth, setPage }) {
 
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
+  const [ownerEmail, setOwnerEmail] = useState("");
+  const [ownerPhone, setOwnerPhone] = useState("");
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -36,14 +38,26 @@ export default function AdminApartmentsPage({ auth, setPage }) {
     setFormError("");
     setSubmitting(true);
     try {
-      await createApartment(auth.token, { name, address });
+      await createApartment(auth.token, { name, address, ownerEmail, ownerPhone });
       setName("");
       setAddress("");
+      setOwnerEmail("");
+      setOwnerPhone("");
       await loadApartments();
     } catch (err) {
       setFormError(err.message || "Could not create apartment.");
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleDelete(id) {
+    if (!window.confirm("Are you sure you want to delete this apartment?")) return;
+    try {
+      await deleteApartment(auth.token, id);
+      await loadApartments();
+    } catch (err) {
+      alert(err.message || "Could not delete apartment.");
     }
   }
 
@@ -63,7 +77,7 @@ export default function AdminApartmentsPage({ auth, setPage }) {
 
       <div className="at-card" style={{ padding: "24px", marginTop: "28px" }}>
         <h2 style={{ fontSize: "15px", fontWeight: 600, marginBottom: "16px" }}>Add a new apartment</h2>
-        <form onSubmit={handleSubmit} style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: "12px", alignItems: "end" }}>
+        <form onSubmit={handleSubmit} style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr auto", gap: "12px", alignItems: "end" }}>
           <div>
             <label style={{ fontSize: "13px", fontWeight: 500 }}>Name</label>
             <input
@@ -86,6 +100,27 @@ export default function AdminApartmentsPage({ auth, setPage }) {
               required
             />
           </div>
+          <div>
+            <label style={{ fontSize: "13px", fontWeight: 500 }}>Owner Email</label>
+            <input
+              type="email"
+              className="at-input at-focus"
+              style={{ marginTop: "5px" }}
+              value={ownerEmail}
+              onChange={(e) => setOwnerEmail(e.target.value)}
+              placeholder="owner@example.com"
+            />
+          </div>
+          <div>
+            <label style={{ fontSize: "13px", fontWeight: 500 }}>Owner Phone</label>
+            <input
+              className="at-input at-focus"
+              style={{ marginTop: "5px" }}
+              value={ownerPhone}
+              onChange={(e) => setOwnerPhone(e.target.value)}
+              placeholder="555-1234"
+            />
+          </div>
           <button type="submit" disabled={submitting} className="at-btn-brass at-focus">
             {submitting ? "Adding…" : "Add"}
           </button>
@@ -103,12 +138,15 @@ export default function AdminApartmentsPage({ auth, setPage }) {
                 <th>ID</th>
                 <th>Name</th>
                 <th>Address</th>
+                <th>Owner Email</th>
+                <th>Owner Phone</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {apartments.length === 0 && (
                 <tr>
-                  <td colSpan={3} style={{ color: "rgba(20,43,46,0.5)" }}>No apartments yet — add one above.</td>
+                  <td colSpan={6} style={{ color: "rgba(20,43,46,0.5)" }}>No apartments yet — add one above.</td>
                 </tr>
               )}
               {apartments.map((a) => (
@@ -116,6 +154,13 @@ export default function AdminApartmentsPage({ auth, setPage }) {
                   <td><span className="at-badge">#{a.id}</span></td>
                   <td>{a.name}</td>
                   <td>{a.address}</td>
+                  <td>{a.ownerEmail || "-"}</td>
+                  <td>{a.ownerPhone || "-"}</td>
+                  <td>
+                    <button onClick={() => handleDelete(a.id)} className="at-link-btn at-focus" style={{ color: "var(--at-error)" }}>
+                      Delete
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>

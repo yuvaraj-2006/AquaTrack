@@ -25,4 +25,6 @@ public class HouseholdRequest {
     @NotNull
     @Positive
     private Integer occupancy;
+
+    private String residentEmail;
 }

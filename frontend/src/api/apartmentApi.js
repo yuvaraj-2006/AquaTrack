@@ -36,3 +36,16 @@ export async function listApartments(token) {
   });
   return handleResponse(res);
 }
+
+/**
+ * Calls DELETE /api/admin/apartments/{id}
+ * @param {string} token
+ * @param {number|string} id
+ */
+export async function deleteApartment(token, id) {
+  const res = await fetch(`${API_BASE}/api/admin/apartments/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return handleResponse(res);
+}
